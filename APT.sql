@@ -1,0 +1,9 @@
+BEGIN TRANSACTION;
+CREATE TABLE IF NOT EXISTS "Users" (
+	"id"	INTEGER,
+	"Username"	TEXT,
+	"Password"	TEXT,
+	PRIMARY KEY("id")
+);
+INSERT INTO "Users" VALUES (1,'Tejas','Tejas@123');
+COMMIT;

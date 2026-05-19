@@ -1,0 +1,468 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap');
+
+* {
+    margin: 0px;
+    padding: 0px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.wrapper {
+    height: auto;
+    min-height: 100vh;
+    width: 100%;
+    padding: 20px;
+    background-color: #f5f5f5;
+}
+
+/* Header */
+.wrapper .header {
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.wrapper .header h2 {
+    color: #363232;
+    font-size: 28px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.wrapper .header p {
+    color: #666;
+    margin: 8px 0 0;
+}
+
+.btn-add-header {
+    padding: 12px 20px;
+    background-color: #FF8B03;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+    white-space: nowrap;
+}
+
+.btn-add-header:hover {
+    background-color: #e67e00;
+}
+
+/* Summary Section */
+.summary-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.summary-box {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.summary-box label {
+    display: block;
+    color: #666;
+    font-size: 13px;
+    margin-bottom: 10px;
+    font-weight: 500;
+}
+
+.summary-box p {
+    color: #363232;
+    font-size: 28px;
+    font-weight: 600;
+}
+
+/* Order Table Section */
+.order-list {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    overflow-x: auto;
+}
+
+.order-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.order-table thead {
+    background-color: #f5f5f5;
+}
+
+.order-table th {
+    padding: 15px;
+    text-align: left;
+    color: #363232;
+    font-weight: 600;
+    border-bottom: 2px solid #e5e5e5;
+}
+
+.order-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e5e5e5;
+    color: #555;
+}
+
+.order-table tbody tr:hover {
+    background-color: #f9f9f9;
+}
+
+.order-empty {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 40px;
+    text-align: center;
+    color: #999;
+    font-size: 16px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 40px 16px;
+}
+
+.modal-content {
+    background: #fff;
+    margin: auto;
+    padding: 30px;
+    border-radius: 8px;
+    max-width: 1100px;
+    width: 95%;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.16);
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    margin-bottom: 25px;
+    font-size: 24px;
+    color: #363232;
+    font-weight: 600;
+}
+
+.modal-close {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    background: transparent;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #999;
+    transition: color 0.3s;
+}
+
+.modal-close:hover {
+    color: #333;
+}
+
+/* Form Styling */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #363232;
+    font-size: 13px;
+}
+
+.form-group input,
+.form-group select {
+    padding: 12px 14px;
+    border: 1px solid #d1d1d1;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #333;
+    min-width: 0;
+    font-family: inherit;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #FF8B03;
+    box-shadow: 0 0 0 3px rgba(255, 139, 3, 0.12);
+}
+
+/* Customer and Items Section */
+.form-section {
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+}
+
+.form-section h3 {
+    margin: 0 0 20px;
+    font-size: 16px;
+    color: #363232;
+    font-weight: 600;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+/* Items Table */
+.items-container {
+    margin-bottom: 20px;
+}
+
+.items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.items-table thead {
+    background-color: #f5f5f5;
+}
+
+.items-table thead tr {
+    background: #f5f5f5;
+}
+
+.items-table th {
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #363232;
+    border-bottom: 2px solid #e5e5e5;
+}
+
+.items-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.items-table input,
+.items-table select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #d1d1d1;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.items-table input:focus,
+.items-table select:focus {
+    outline: none;
+    border-color: #FF8B03;
+    box-shadow: 0 0 0 2px rgba(255, 139, 3, 0.12);
+}
+
+.items-table input[readonly] {
+    background-color: #f5f5f5;
+    color: #999;
+}
+
+.btn-remove-item {
+    background: #fc2929;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background-color 0.3s;
+}
+
+.btn-remove-item:hover {
+    background: #d10000;
+}
+
+.btn-add-item {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 10px;
+    transition: background-color 0.3s;
+}
+
+.btn-add-item:hover {
+    background: #45a049;
+}
+
+/* Grand Total Section */
+.grand-total-section {
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 4px;
+    margin: 20px 0;
+    text-align: right;
+    border-left: 4px solid #FF8B03;
+}
+
+.grand-total-section .label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #363232;
+    margin-right: 20px;
+}
+
+.grand-total-section .amount {
+    font-size: 28px;
+    font-weight: 700;
+    color: #FF8B03;
+}
+
+/* Modal Actions */
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e5e5;
+}
+
+.btn-primary,
+.btn-secondary {
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: #FF8B03;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: #e67e00;
+}
+
+.btn-secondary {
+    background: #e5e5e5;
+    color: #333;
+}
+
+.btn-secondary:hover {
+    background: #d0d0d0;
+}
+
+.btn-save {
+    background-color: #363232;
+    color: #fff;
+}
+
+.btn-save:hover {
+    background-color: #4a4747;
+}
+
+.btn-cancel {
+    background-color: #646363;
+    color: #fff;
+}
+
+.btn-cancel:hover {
+    background-color: #757474;
+}
+
+/* Scrollbar styling */
+.wrapper::-webkit-scrollbar {
+    width: 8px;
+}
+
+.wrapper::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.wrapper::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+.wrapper::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .modal-content {
+        padding: 20px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .items-table {
+        font-size: 12px;
+    }
+
+    .items-table th,
+    .items-table td {
+        padding: 8px;
+    }
+
+    .grand-total-section {
+        text-align: left;
+    }
+
+    .grand-total-section .label,
+    .grand-total-section .amount {
+        display: block;
+        text-align: left;
+    }
+}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Summary</title>
+    <link rel="stylesheet" href="../styling/purchase.css">
+    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css" integrity="sha384-AYmEC3Yw5cVb3ZcuHtOA93w35dYTsvhLPVnYs9eStHfGJvOvKxVfELGroGkvsg+p" crossorigin="anonymous"/>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="header">
+            <h2>Purchase Summary</h2>
+        </div>
+
+        <div class="search-section">
+            <input type="text" id="searchInput" placeholder="Search by supplier or item...">
+            <button id="searchBtn"><i class="fas fa-search"></i> Search</button>
+        </div>
+
+        <div class="action-buttons">
+            <button id="addPurchase" class="btn-primary"><i class="fas fa-plus"></i> Add Purchase</button>
+            <button id="editPurchase" class="btn-secondary"><i class="fas fa-edit"></i> Edit</button>
+            <button id="deletePurchase" class="btn-danger"><i class="fas fa-trash"></i> Delete</button>
+        </div>
+
+        <div class="purchase-table">
+            <table id="purchaseTable">
+                <thead>
+                    <tr>
+                        <th>
+                            <input type="checkbox" id="selectAll">
+                        </th>
+                        <th>Supplier Name</th>
+                        <th>Item Name</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Total Amount</th>
+                        <th>Purchase Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="checkbox" class="row-select"></td>
+                        <td>ABC Textiles</td>
+                        <td>Cotton Fabric</td>
+                        <td>50</td>
+                        <td>₹200</td>
+                        <td>₹10,000</td>
+                        <td>2026-05-10</td>
+                        <td><span class="status-completed">Completed</span></td>
+                        <td>
+                            <button class="btn-view"><i class="fas fa-eye"></i></button>
+                            <button class="btn-edit"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="row-select"></td>
+                        <td>XYZ Traders</td>
+                        <td>Silk Thread</td>
+                        <td>100</td>
+                        <td>₹50</td>
+                        <td>₹5,000</td>
+                        <td>2026-05-12</td>
+                        <td><span class="status-pending">Pending</span></td>
+                        <td>
+                            <button class="btn-view"><i class="fas fa-eye"></i></button>
+                            <button class="btn-edit"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="row-select"></td>
+                        <td>Premium Fashion</td>
+                        <td>Buttons</td>
+                        <td>500</td>
+                        <td>₹10</td>
+                        <td>₹5,000</td>
+                        <td>2026-05-15</td>
+                        <td><span class="status-completed">Completed</span></td>
+                        <td>
+                            <button class="btn-view"><i class="fas fa-eye"></i></button>
+                            <button class="btn-edit"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="summary-section">
+            <div class="summary-box">
+                <label>Total Purchases</label>
+                <p id="totalPurchases">₹20,000</p>
+            </div>
+            <div class="summary-box">
+                <label>Pending Purchases</label>
+                <p id="pendingPurchases">₹5,000</p>
+            </div>
+            <div class="summary-box">
+                <label>Completed Purchases</label>
+                <p id="completedPurchases">₹15,000</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Handle select all checkboxes
+        document.getElementById('selectAll').addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('.row-select');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+
+        // Handle add purchase button
+        document.getElementById('addPurchase').addEventListener('click', function() {
+            alert('Add Purchase functionality');
+        });
+
+        // Handle edit button
+        document.getElementById('editPurchase').addEventListener('click', function() {
+            alert('Edit Purchase functionality');
+        });
+
+        // Handle delete button
+        document.getElementById('deletePurchase').addEventListener('click', function() {
+            alert('Delete Purchase functionality');
+        });
+
+        // Handle search
+        document.getElementById('searchBtn').addEventListener('click', function() {
+            const searchTerm = document.getElementById('searchInput').value;
+            console.log('Searching for:', searchTerm);
+        });
+    </script>
+</body>
+</html>

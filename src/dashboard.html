@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../styling/style.css">
+    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css" integrity="sha384-AYmEC3Yw5cVb3ZcuHtOA93w35dYTsvhLPVnYs9eStHfGJvOvKxVfELGroGkvsg+p" crossorigin="anonymous"/>
+    <title>Dashboard</title>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="side-bar">
+            <div class="header">
+                <div class="logo">
+                    <img src="../assets/avtar.png" alt="Avtar">
+                </div>
+                <div class="name">APT Fashion Site</div>
+            </div>
+
+            <div class="elements">
+                <div id="dashboard">
+                    <span class="icon"><i class="fas fa-home"></i>
+                    </span>
+                    <p>Dashboard</p>
+                </div>
+
+                <div id="stock">
+                    <span class="icon"><i class="fas fa-layer-group"></i></span>
+                    <p>Stock</p>
+                </div>
+
+                <div id="sale">
+                    <span class="icon"><i class="fas fa-receipt"></i></span>
+                    <p id="clickSale">Sale</p>
+                </div>
+
+                <div id="orders">
+                    <span class="icon"><i class="fas fa-box-open"></i></span>
+                    <p>Orders</p>
+                </div>
+
+                <div class="purchase">
+                    <span class="icon"><i class="fas fa-shopping-bag"></i></span>
+                    <p>Purchase</p>
+                </div>
+            </div>
+        </div>
+
+
+
+        <iframe id="myFrame" src="./dashboard-right.html" style="border: none;"></iframe>
+    </div>
+   
+    <!-- You can also require other files to run in this process -->
+    <script>
+        document.getElementById('sale').addEventListener('click', async (e) => {
+           document.getElementById("myFrame").src = 'sale.html';
+            // document.getElementById("sale").src = "sale.html";
+        });
+
+        document.getElementById('dashboard').addEventListener('click', async (e) => {
+           document.getElementById("myFrame").src = 'dashboard-right.html';
+            // document.getElementById("sale").src = "sale.html";
+        });
+
+        document.getElementById('stock').addEventListener('click', async (e) => {
+            document.getElementById("myFrame").src = 'stock.html';
+        });
+
+        document.getElementById('orders').addEventListener('click', async (e) => {
+            document.getElementById("myFrame").src = 'order.html';
+        });
+    </script>
+</body>
+
+
+</html>

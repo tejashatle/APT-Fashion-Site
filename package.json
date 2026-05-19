@@ -1,0 +1,27 @@
+{
+  "name": "apt-fashion-site",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "postinstall": "install-app-deps",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Tejas Hatle",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^15.3.1",
+    "electron-builder": "^22.13.1",
+    "electron-reloader": "^1.2.1"
+  },
+  "dependencies": {
+    "font-awesome": "^4.7.0",
+    "get-google-fonts": "^1.2.2",
+    "jquery": "^3.6.0",
+    "jsdom": "^18.1.0",
+    "knex": "^0.95.14",
+    "mysql": "^2.18.1",
+    "sqlite3": "^5.0.2"
+  }
+}

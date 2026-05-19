@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300&display=swap');
+
+
+
+*{
+    margin: 0px;
+    padding: 0px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.wrapper{
+    height: 90vh;
+    width: 1400px;
+}
+
+.wrapper .header{
+    padding: 20px;
+}
+
+.wrapper .customer-name{
+    padding: 10px 20px;
+}
+
+.wrapper .add-row-button{
+    padding: 0px 20px;
+}
+
+.wrapper .items-table{
+    padding: 20px;
+    width: 1400px;
+}
+
+.wrapper .items-table tr td{
+    width: 110px;
+}
+
+.wrapper .items-table tr td input[type=text]{
+    width: 300px;
+}

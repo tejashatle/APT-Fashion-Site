@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Sale Invoie</title>
+    <link rel="stylesheet" href="addsaleinvoice.css">
+</head>
+<body>
+    <div class="wrapper">
+        <div class="header">
+            <h2>Invoice</h2>
+        </div>
+
+        <div class="customer-name">
+            <label for="customer-name">Customer Name</label>
+            <input id="customer-name" type="text">
+        </div>
+
+        <div class="add-row-button">
+            <button type="submit" id="addRow">ADD ROW</button>
+        </div>
+
+        <div class="items-table">
+            <table id="item-table">
+                <tr>
+                    <td>Item Name</td>
+                    <td>Quantity</td>
+                    <td>Unit Price</td>
+                    <td>Total Price</td>
+                </tr>
+
+                <tr id="item-input">
+                    <td><input type="text" class='itemName1'></td>
+                    <td><input type="text" class='itemQuantity1'></td>
+                    <td><input type="text" class='unitPrice1'></td>
+                    <td><input type="text" class='totalPrice1'></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="discount-total">
+
+            <div class="discount">
+                <label for="discount">Discount</label>
+                <input type="text" name="discount" id="discount">
+            </div>
+
+            <div class="total">
+                <label for="total">Total</label>
+                <input type="text" name="total" id="total">
+            </div>
+        </div>
+
+        <div class="cash-received">
+            <label>Cash Received</label>
+            <input type="text" name="cashReceived" id="cashReceived">
+        </div>
+
+        <div class="balance-due">
+
+            <div class="by-seller">
+                <label>Bal. Due(By Seller)</label>
+                <input type="text" name="BalBySeller" id="BalBySeller">
+            </div>
+
+            <div class="by-customer">
+                <label>Bal. Due(By Customer)</label>
+                <input type="text" name="BalByCustomer" id="BalByCustomer">
+            </div>
+        </div>
+
+        
+        <div class="action-btn">
+            <button id="save">Save</button>
+        </div>
+
+    </div>
+    <script>
+
+        var mysql = require('mysql');
+
+        var connection = mysql.createConnection({
+        host     : 'localhost',
+        user     : 'root',
+        password : "",
+        database : 'apt'
+        });
+
+        document.getElementById("save").addEventListener('click', () => {
+
+            var table = document.getElementById("item-table");
+            var currentIndex = table.rows.length;
+
+            for (let i = 1; i < currentIndex; i++) {
+                var customerName = document.getElementById("customer-name").value;
+                var itemName = document.getElementsByClassName("itemName"+i)[0].value;
+                var itemQuantity = document.getElementsByClassName("itemQuantity"+i)[0].value;
+                var unitPrice = document.getElementsByClassName("unitPrice"+i)[0].value;
+                var totalPrice = document.getElementsByClassName("totalPrice"+i)[0].value;
+
+                console.log(itemName, itemQuantity, unitPrice, totalPrice);
+
+                var sql = "INSERT INTO invoices( itemName, itemQuantity, unitPrice, totalPrice) VALUES ('" + itemName + "', "+itemQuantity+" , "+unitPrice+", "+totalPrice+")";
+
+
+
+                connection.query(sql, function (error, results, fields) {
+                    if (error) {
+                        console.log(error.code);
+                        console.log(error);
+                    }
+                    else {
+                        console.log("inserted successfully");
+
+                        //document.getElementById("resultDiv").text(results[0].Username); //emp_name is column name in your database
+                    }
+                });
+            }
+        });
+
+
+        document.getElementById("addRow").addEventListener('click', () => {
+
+            // document.getElementById("items-table").appendChild("<tr> <td>Regular</td>  <td>4</td>  <td>200</td> <td>400</td></tr>");
+
+            var table = document.getElementById("item-table");
+            var currentIndex = table.rows.length;
+            console.log("currentIndex", currentIndex);
+            var row = table.insertRow(currentIndex);
+            var cell1 = row.insertCell(0);
+            var cell2 = row.insertCell(1);
+            var cell3 = row.insertCell(2);
+            var cell4 = row.insertCell(3);
+
+            cell1.innerHTML = "<input type='text' class='itemName"+currentIndex+"'>";
+            cell2.innerHTML = "<input type='text' class='itemQuantity"+currentIndex+"'>";
+            cell3.innerHTML = "<input type='text' class='unitPrice"+currentIndex+"'>";
+            cell4.innerHTML = "<input type='text' class='totalPrice"+currentIndex+"'>";
+        });
+
+
+        var mysql = require('mysql');
+
+        var connection = mysql.createConnection({
+        host     : 'localhost',
+        user     : 'root',
+        password : "",
+        database : 'apt'
+        });
+
+        document.getElementById('addInvoice').addEventListener('click', () => {
+            console.log("hey tej");
+
+            var party = document.getElementById("party").value;
+            var items = document.getElementById("items").value;
+
+            console.log(party, " ", items);
+            if(party == undefined || party == "")
+            {
+                // document.getElementById("username-error").innerHTML = "Username required";
+                // document.getElementById("username").classList.add("border-error");
+                console.log("Party empty");
+            }
+            else if(items == undefined || items == "")
+            {
+                console.log("Items empty");
+
+                // document.getElementById("password-error").innerHTML = "Password required";
+                // document.getElementById("password").classList.add("border-error");
+            }
+            else{
+            
+            var sql = 'SELECT * FROM `Users`';
+
+            connection.query(sql, function (error, results, fields) {
+            if (error) console.log(error.code);
+            else {
+                if(results[0].Username == party && results[0].Password == items ){
+                    // location.href="./dashboard.html"
+                    console.log("Login success");
+                }
+                else{
+                    // document.getElementById("resultDiv").innerHTML = "Wrong credentials";
+                    console.log("Login success");
+
+                }
+
+                //document.getElementById("resultDiv").text(results[0].Username); //emp_name is column name in your database
+            }
+            });
+            }
+        });
+
+        
+    </script>
+</body>
+</html>

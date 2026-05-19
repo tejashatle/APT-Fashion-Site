@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Dashboard</title>
+    <link rel="stylesheet" href="../styling/style.css">
+</head>
+<body>
+    <div class="sales-dashboard">
+        <div class="top-frame">
+            <input type="search" name="customerName" id="search">
+
+            <button id="AddSale">Add Sale</button>
+        </div>
+
+        <div class="filter">
+
+        </div>
+
+        <div class="invoices">
+
+        </div>
+    </div>
+
+    <script>
+
+        document.getElementById('AddSale').addEventListener('click', () => {
+            
+            window.open('AddSaleInvoice.html', '_blank', 'top=100,left=100,frame=true,nodeIntegration=no')
+        });
+
+        
+    </script>
+</body>
+</html>

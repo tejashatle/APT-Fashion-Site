@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management</title>
+    <link rel="stylesheet" href="../styling/stock.css">
+    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css" integrity="sha384-AYmEC3Yw5cVb3ZcuHtOA93w35dYTsvhLPVnYs9eStHfGJvOvKxVfELGroGkvsg+p" crossorigin="anonymous"/>
+    <style>
+        html, body {
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        .wrapper {
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .wrapper::-webkit-scrollbar {
+            display: none;
+        }
+        /* Hide scrollbar for Firefox */
+        .wrapper {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="header">
+            <div class="header-content">
+                <h2>Stock Management</h2>
+                <button id="addStockBtn" class="btn-add-header"><i class="fas fa-plus"></i> Add Stock</button>
+            </div>
+        </div>
+
+        <!-- Add Stock Form Modal -->
+        <div id="addStockModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeAddStockModal()">&times;</span>
+                <h2>Add New Stock Item</h2>
+            <div class="form-section" style="background: none; box-shadow: none; padding: 0;">
+            <form id="stockForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="itemName">Item Name *</label>
+                        <input type="text" id="itemName" name="itemName" placeholder="Enter item name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <input type="text" id="category" name="category" placeholder="Enter category" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="units">Units *</label>
+                        <input type="number" id="units" name="units" placeholder="Enter quantity" min="1" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="buyingPrice">Buying Price (₹) *</label>
+                        <input type="number" id="buyingPrice" name="buyingPrice" placeholder="Enter buying price" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="totalPrice">Total Price (₹) *</label>
+                        <input type="number" id="totalPrice" name="totalPrice" placeholder="Auto-calculated" step="0.01" min="0" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="sellingPrice">Selling Price (₹) *</label>
+                        <input type="number" id="sellingPrice" name="sellingPrice" placeholder="Enter selling price" step="0.01" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vendor">Vendor *</label>
+                        <input type="text" id="vendor" name="vendor" placeholder="Enter vendor name" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-save"><i class="fas fa-plus"></i> Add Stock</button>
+                    <button type="button" class="btn-cancel" onclick="closeAddStockModal()"><i class="fas fa-times"></i> Cancel</button>
+                </div>
+            </form>
+            </div>
+            </div>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="summary-section">
+            <div class="summary-box">
+                <label>Total Items in Stock</label>
+                <p id="totalItems">0</p>
+            </div>
+            <div class="summary-box">
+                <label>Total Units</label>
+                <p id="totalUnits">0</p>
+            </div>
+            <div class="summary-box">
+                <label>Total Investment (₹)</label>
+                <p id="totalInvestment">₹0.00</p>
+            </div>
+            <div class="summary-box">
+                <label>Average Unit Cost (₹)</label>
+                <p id="avgUnitCost">₹0.00</p>
+            </div>
+        </div>
+
+        <br/>
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h3>Filter Stock Items</h3>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <input type="text" id="filterItemName" placeholder="Filter by Item Name..." class="filter-input">
+                </div>
+                <div class="filter-group">
+                    <input type="text" id="filterCategory" placeholder="Filter by Category..." class="filter-input">
+                </div>
+                <div class="filter-group">
+                    <input type="text" id="filterVendor" placeholder="Filter by Vendor..." class="filter-input">
+                </div>
+                <div class="filter-group">
+                    <button id="clearFilters" class="btn-clear-filters"><i class="fas fa-times"></i> Clear Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Table -->
+        <div class="stock-table">
+            <div class="table-header-controls">
+                <div class="items-per-page-container">
+                    <label for="itemsPerPage">Items per page:</label>
+                    <select id="itemsPerPage">
+                        <option value="5">5</option>
+                        <option value="10" selected>10</option>
+                        <option value="15">15</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+                <div class="pagination-info">
+                    <span id="paginationInfo">Showing 0 of 0 items</span>
+                </div>
+            </div>
+            <table id="stockTable">
+                <thead>
+                    <tr>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Units</th>
+                        <th>Buying Price (₹)</th>
+                        <th>Total Price (₹)</th>
+                        <th>Vendor</th>
+                        <th>Added Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Stock items will be added here dynamically -->
+                </tbody>
+            </table>
+            <div id="noDataMessage" class="no-data">
+                <p><i class="fas fa-inbox"></i> No stock items yet. Add your first item above.</p>
+            </div>
+            <div class="pagination-controls">
+                <button id="prevBtn" class="btn-pagination"><i class="fas fa-chevron-left"></i> Previous</button>
+                <div id="pageNumbers" class="page-numbers"></div>
+                <button id="nextBtn" class="btn-pagination">Next <i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Edit Stock Item</h2>
+            <form id="editForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editItemName">Item Name</label>
+                        <input type="text" id="editItemName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editCategory">Category</label>
+                        <input type="text" id="editCategory" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editUnits">Units</label>
+                        <input type="number" id="editUnits" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editBuyingPrice">Buying Price (₹)</label>
+                        <input type="number" id="editBuyingPrice" step="0.01" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editTotalPrice">Total Price (₹)</label>
+                        <input type="number" id="editTotalPrice" step="0.01" min="0" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="editSellingPrice">Selling Price (₹)</label>
+                        <input type="number" id="editSellingPrice" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+
+                        <label for="editVendor">Vendor</label>
+                        <input type="text" id="editVendor" required>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn-save"><i class="fas fa-save"></i> Save Changes</button>
+                    <button type="button" class="btn-cancel" onclick="closeEditModal()"><i class="fas fa-times"></i> Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/stock.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!--index.html-->
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
+    
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'">
+    <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'">
+    <link rel="stylesheet" href="./styling/style.css">
+    <title>Hello World!</title>  
+    <script>
+      
+    </script>
+  </head>
+
+  <body>
+
+    <div class="main">
+      <div class="left">
+        
+      </div>
+
+      <div class="right">
+        <div class="heading">
+          <p>Login into APT Fashion Site</p>
+          <div id="resultDiv"></div>
+        </div>
+        <div class="form">
+          <form action="" id="form">
+
+            <label for="username">Enter Username</label><br>
+            <input type="text" id="username" required /><br>
+            <span id="username-error"></span><br>
+
+            <label for="password">Enter Password</label><br>
+            <input type="password" id="password" required /><br>
+            <span id="password-error"></span><br>
+
+            <span><a href=#>Forgot Password?</a></span><br>
+            <button id="submitForm">SIGN IN</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <!-- You can also require other files to run in this process -->
+    <script src="./renderer.js">
+    </script>
+  </body>
+
+</html>
