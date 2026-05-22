@@ -44,6 +44,27 @@
 
         <div id="orderMessage" class="order-empty" style="display: none;"></div>
 
+        <div class="filters-section">
+            <div class="filter-controls">
+                <div class="filter-group">
+                    <input type="text" id="searchFilter" placeholder="Search by customer name..." class="filter-input">
+                </div>
+                <div class="filter-group">
+                    <input type="date" id="startDateFilter" class="filter-input" placeholder="From date">
+                </div>
+                <div class="filter-group">
+                    <input type="date" id="endDateFilter" class="filter-input" placeholder="To date">
+                </div>
+                <div class="filter-group">
+                    <input type="number" id="minAmountFilter" class="filter-input" placeholder="Min amount (₹)" min="0" step="0.01">
+                </div>
+                <div class="filter-group">
+                    <input type="number" id="maxAmountFilter" class="filter-input" placeholder="Max amount (₹)" min="0" step="0.01">
+                </div>
+                <button id="clearFiltersBtn" class="btn-clear-filters"><i class="fas fa-redo"></i> Clear Filters</button>
+            </div>
+        </div>
+
         <div class="order-list">
             <table class="order-table" id="ordersTable">
                 <thead>
@@ -52,17 +73,45 @@
                         <th>Customer Name</th>
                         <th>Phone</th>
                         <th>Email</th>
-                        <th>Item</th>
-                        <th>Category</th>
-                        <th>Pieces</th>
-                        <th>Unit Price (₹)</th>
-                        <th>Discount (₹)</th>
-                        <th>Total (₹)</th>
+                        <th>Grand Total (₹)</th>
                         <th>Date</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody id="ordersTableBody"></tbody>
             </table>
+        </div>
+
+        <div class="pagination-section">
+            <div class="pagination-info">
+                <span id="paginationInfo">Showing 0 of 0 orders</span>
+            </div>
+            <div class="pagination-controls">
+                <button id="prevPageBtn" class="btn-pagination" disabled>
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <div class="page-numbers" id="pageNumbers"></div>
+                <button id="nextPageBtn" class="btn-pagination" disabled>
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            <div class="items-per-page">
+                <label for="itemsPerPageSelect">Items per page:</label>
+                <select id="itemsPerPageSelect" class="items-per-page-select">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div id="viewOrderModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeViewModal">&times;</button>
+            <h2>Order Details</h2>
+            <div id="viewOrderContent"></div>
         </div>
     </div>
 
@@ -155,6 +204,7 @@
     <script>
         const stockStorageKey = 'stockItems';
         const orderStorageKey = 'orderItems';
+        const orderIdCounterKey = 'orderIdCounter';
 
         const addOrderBtn = document.getElementById('openAddOrderModal');
         const addOrderModal = document.getElementById('addOrderModal');
@@ -176,7 +226,41 @@
         const orderMessage = document.getElementById('orderMessage');
         const orderListContainer = document.querySelector('.order-list');
         
+        // Pagination variables
+        let currentPage = 1;
+        let itemsPerPage = 10;
+        let filteredOrders = [];
+        
+        // Filter elements
+        const searchFilter = document.getElementById('searchFilter');
+        const startDateFilter = document.getElementById('startDateFilter');
+        const endDateFilter = document.getElementById('endDateFilter');
+        const minAmountFilter = document.getElementById('minAmountFilter');
+        const maxAmountFilter = document.getElementById('maxAmountFilter');
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+        const itemsPerPageSelect = document.getElementById('itemsPerPageSelect');
+        
         let itemCounter = 1;
+
+        function getNextOrderId() {
+            let counter = localStorage.getItem(orderIdCounterKey);
+            counter = counter ? parseInt(counter) + 1 : 1001;
+            localStorage.setItem(orderIdCounterKey, counter);
+            return counter;
+        }
+
+        function initializeOrderIdCounter() {
+            if (!localStorage.getItem(orderIdCounterKey)) {
+                const orders = loadOrders();
+                if (orders.length > 0) {
+                    // Find the highest order ID if orders already exist
+                    const maxId = Math.max(...orders.map(o => o.orderId || 0));
+                    localStorage.setItem(orderIdCounterKey, maxId);
+                } else {
+                    localStorage.setItem(orderIdCounterKey, '1000');
+                }
+            }
+        }
 
         function loadStockItems() {
             const saved = localStorage.getItem(stockStorageKey);
@@ -190,6 +274,98 @@
 
         function saveOrders(orders) {
             localStorage.setItem(orderStorageKey, JSON.stringify(orders));
+        }
+
+        function applyFilters() {
+            const orders = loadOrders();
+            const searchTerm = searchFilter.value.trim().toLowerCase();
+            const startDate = startDateFilter.value ? new Date(startDateFilter.value) : null;
+            const endDate = endDateFilter.value ? new Date(endDateFilter.value) : null;
+            const minAmount = minAmountFilter.value ? parseFloat(minAmountFilter.value) : null;
+            const maxAmount = maxAmountFilter.value ? parseFloat(maxAmountFilter.value) : null;
+
+            filteredOrders = orders.filter(order => {
+                // Search filter
+                if (searchTerm && !order.customerName.toLowerCase().includes(searchTerm)) {
+                    return false;
+                }
+
+                // Date range filter
+                if (startDate || endDate) {
+                    const orderDate = new Date(order.date);
+                    if (startDate && orderDate < startDate) {
+                        return false;
+                    }
+                    if (endDate) {
+                        const endOfDay = new Date(endDate);
+                        endOfDay.setHours(23, 59, 59, 999);
+                        if (orderDate > endOfDay) {
+                            return false;
+                        }
+                    }
+                }
+
+                // Amount range filter
+                const orderAmount = parseFloat(order.grandTotal) || 0;
+                if (minAmount !== null && orderAmount < minAmount) {
+                    return false;
+                }
+                if (maxAmount !== null && orderAmount > maxAmount) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            currentPage = 1;
+            renderOrders();
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
+            const prevBtn = document.getElementById('prevPageBtn');
+            const nextBtn = document.getElementById('nextPageBtn');
+            const pageNumbersContainer = document.getElementById('pageNumbers');
+            const paginationInfo = document.getElementById('paginationInfo');
+
+            // Update previous button
+            prevBtn.disabled = currentPage === 1;
+
+            // Update next button
+            nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+
+            // Update page numbers
+            pageNumbersContainer.innerHTML = '';
+            for (let i = 1; i <= totalPages; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.textContent = i;
+                pageBtn.className = 'page-number';
+                if (i === currentPage) {
+                    pageBtn.classList.add('active');
+                }
+                pageBtn.disabled = false;
+                pageBtn.addEventListener('click', () => {
+                    currentPage = i;
+                    renderOrders();
+                });
+                pageNumbersContainer.appendChild(pageBtn);
+            }
+
+            // Update pagination info
+            const startIdx = (currentPage - 1) * itemsPerPage + 1;
+            const endIdx = Math.min(currentPage * itemsPerPage, filteredOrders.length);
+            const totalOrders = filteredOrders.length;
+            paginationInfo.textContent = totalOrders === 0 ? 'Showing 0 of 0 orders' : `Showing ${startIdx} to ${endIdx} of ${totalOrders} orders`;
+        }
+
+        function changePage(direction) {
+            const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
+            if (direction === 'next' && currentPage < totalPages) {
+                currentPage++;
+            } else if (direction === 'prev' && currentPage > 1) {
+                currentPage--;
+            }
+            renderOrders();
         }
 
         function populateItemDropdowns() {
@@ -370,34 +546,117 @@
             addOrderModal.style.display = 'none';
         }
 
-        function renderOrders() {
+        function closeViewModal() {
+            document.getElementById('viewOrderModal').style.display = 'none';
+        }
+
+        function viewOrder(orderIndex) {
             const orders = loadOrders();
-            ordersTableBody.innerHTML = '';
-
-            if (orders.length === 0) {
-                ordersTableBody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding: 24px; color:#777;">No orders placed yet.</td></tr>';
-                return;
-            }
-
-            orders.forEach((order, orderIndex) => {
-                order.items.forEach((item, itemIndex) => {
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${orderIndex + 1}</td>
-                        <td>${itemIndex === 0 ? order.customerName : ''}</td>
-                        <td>${itemIndex === 0 ? order.customerPhone || '-' : ''}</td>
-                        <td>${itemIndex === 0 ? order.customerEmail || '-' : ''}</td>
+            const order = orders[orderIndex];
+            const viewOrderContent = document.getElementById('viewOrderContent');
+            
+            let itemsHTML = '<div class="form-section"><h3>Items</h3><table class="items-table"><thead><tr><th>Item Name</th><th>Category</th><th>Pieces</th><th>Unit Price (₹)</th><th>Discount (₹)</th><th>Total (₹)</th></tr></thead><tbody>';
+            
+            order.items.forEach(item => {
+                itemsHTML += `
+                    <tr>
                         <td>${item.itemName}</td>
                         <td>${item.category}</td>
                         <td>${item.pieces}</td>
                         <td>₹${parseFloat(item.sellingPrice).toFixed(2)}</td>
                         <td>₹${parseFloat(item.discount).toFixed(2)}</td>
                         <td>₹${parseFloat(item.total).toFixed(2)}</td>
-                        <td>${itemIndex === 0 ? order.date : ''}</td>
-                    `;
-                    ordersTableBody.appendChild(row);
+                    </tr>
+                `;
+            });
+            
+            itemsHTML += '</tbody></table></div>';
+            
+            viewOrderContent.innerHTML = `
+                <div class="form-section">
+                    <h3>Order Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="viewOrderId">Order ID</label>
+                            <input type="text" id="viewOrderId" value="#${order.orderId}" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="viewOrderDate">Order Date</label>
+                            <input type="text" id="viewOrderDate" value="${order.date}" readonly>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <h3>Customer Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="viewCustomerName">Customer Name</label>
+                            <input type="text" id="viewCustomerName" value="${order.customerName}" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="viewCustomerEmail">Email</label>
+                            <input type="email" id="viewCustomerEmail" value="${order.customerEmail || ''}" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="viewCustomerPhone">Phone Number</label>
+                            <input type="tel" id="viewCustomerPhone" value="${order.customerPhone || ''}" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="viewCustomerAddress">Address</label>
+                            <input type="text" id="viewCustomerAddress" value="${order.customerAddress || ''}" readonly>
+                        </div>
+                    </div>
+                </div>
+                ${itemsHTML}
+                <div class="grand-total-section">
+                    <span class="label">Grand Total:</span>
+                    <span class="amount">₹<span>${parseFloat(order.grandTotal).toFixed(2)}</span></span>
+                </div>
+            `;
+            
+            document.getElementById('viewOrderModal').style.display = 'block';
+        }
+
+        function renderOrders() {
+            ordersTableBody.innerHTML = '';
+
+            if (filteredOrders.length === 0) {
+                ordersTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 24px; color:#777;">No orders found.</td></tr>';
+                updatePagination();
+                return;
+            }
+
+            // Calculate pagination
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const endIdx = startIdx + itemsPerPage;
+            const orders = loadOrders();
+            const pageOrders = filteredOrders.slice(startIdx, endIdx);
+
+            pageOrders.forEach((order) => {
+                const orderIndex = orders.indexOf(order);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${order.orderId}</td>
+                    <td>${order.customerName}</td>
+                    <td>${order.customerPhone || '-'}</td>
+                    <td>${order.customerEmail || '-'}</td>
+                    <td>₹${parseFloat(order.grandTotal).toFixed(2)}</td>
+                    <td>${order.date}</td>
+                    <td>
+                        <button class="btn-view-order" data-order-index="${orderIndex}" style="padding: 8px 16px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    </td>
+                `;
+                ordersTableBody.appendChild(row);
+                
+                const viewBtn = row.querySelector('.btn-view-order');
+                viewBtn.addEventListener('click', function() {
+                    viewOrder(orderIndex);
                 });
             });
+
+            updatePagination();
         }
 
         orderForm.addEventListener('submit', function(event) {
@@ -459,45 +718,88 @@
                 });
             });
 
-            if (hasError) return;
+            if (hasError) {
+                return;
+            }
             if (items.length === 0) {
                 alert('Please add at least one item to the order.');
                 return;
             }
 
-            const orders = loadOrders();
-            orders.unshift({
-                customerName: cName,
-                customerEmail: cEmail,
-                customerPhone: cPhone,
-                customerAddress: cAddress,
-                items: items,
-                grandTotal: parseFloat(grandTotalDisplay.textContent) || 0,
-                date: new Date().toLocaleString('en-IN', { hour12: false })
-            });
+            try {
+                const orders = loadOrders();
+                orders.unshift({
+                    orderId: getNextOrderId(),
+                    customerName: cName,
+                    customerEmail: cEmail,
+                    customerPhone: cPhone,
+                    customerAddress: cAddress,
+                    items: items,
+                    grandTotal: parseFloat(grandTotalDisplay.textContent) || 0,
+                    date: new Date().toLocaleString('en-IN', { hour12: false })
+                });
 
-            saveOrders(orders);
-            renderOrders();
-            orderMessage.style.display = 'none';
-            if (orderListContainer) {
-                orderListContainer.style.display = 'block';
+                saveOrders(orders);
+                applyFilters();
+                orderMessage.style.display = 'none';
+                if (orderListContainer) {
+                    orderListContainer.style.display = 'block';
+                }
+                orderForm.reset();
+            } finally {
+                closeModal();
             }
-            orderForm.reset();
-            closeModal();
         });
 
         addItemBtn.addEventListener('click', addItemRow);
         addOrderBtn.addEventListener('click', openModal);
         closeModalBtn.addEventListener('click', closeModal);
         cancelButton.addEventListener('click', closeModal);
+        
+        const closeViewModalBtn = document.getElementById('closeViewModal');
+        closeViewModalBtn.addEventListener('click', closeViewModal);
+        
+        // Pagination and filter event listeners
+        document.getElementById('prevPageBtn').addEventListener('click', () => changePage('prev'));
+        document.getElementById('nextPageBtn').addEventListener('click', () => changePage('next'));
+        
+        // Filter event listeners
+        searchFilter.addEventListener('input', applyFilters);
+        startDateFilter.addEventListener('change', applyFilters);
+        endDateFilter.addEventListener('change', applyFilters);
+        minAmountFilter.addEventListener('input', applyFilters);
+        maxAmountFilter.addEventListener('input', applyFilters);
+        
+        clearFiltersBtn.addEventListener('click', function() {
+            searchFilter.value = '';
+            startDateFilter.value = '';
+            endDateFilter.value = '';
+            minAmountFilter.value = '';
+            maxAmountFilter.value = '';
+            currentPage = 1;
+            applyFilters();
+        });
+        
+        itemsPerPageSelect.addEventListener('change', function() {
+            itemsPerPage = parseInt(this.value);
+            currentPage = 1;
+            applyFilters();
+        });
+        
+        const viewOrderModal = document.getElementById('viewOrderModal');
         window.addEventListener('click', function(event) {
             if (event.target === addOrderModal) {
                 closeModal();
             }
+            if (event.target === viewOrderModal) {
+                closeViewModal();
+            }
         });
 
         document.addEventListener('DOMContentLoaded', function() {
+            initializeOrderIdCounter();
             populateItemDropdowns();
+            filteredOrders = loadOrders();
             renderOrders();
         });
     </script>
