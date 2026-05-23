@@ -178,6 +178,92 @@
         </div>
     </div>
 
+    <div id="editOrderModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeEditModal">&times;</button>
+            <h2>Edit Order</h2>
+            <form id="editOrderForm">
+                <div class="form-section">
+                    <h3>Customer Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editCustomerName">Customer Name</label>
+                            <input type="text" id="editCustomerName" placeholder="Enter customer name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCustomerEmail">Email</label>
+                            <input type="email" id="editCustomerEmail" placeholder="Enter email address">
+                        </div>
+                        <div class="form-group">
+                            <label for="editCustomerPhone">Phone Number</label>
+                            <input type="tel" id="editCustomerPhone" placeholder="Enter phone number">
+                        </div>
+                        <div class="form-group">
+                            <label for="editCustomerAddress">Address</label>
+                            <input type="text" id="editCustomerAddress" placeholder="Enter address">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Order Details</h3>
+                    <div class="items-container">
+                        <table class="items-table">
+                            <thead>
+                                <tr>
+                                    <th>Item Name</th>
+                                    <th>Category</th>
+                                    <th>Pieces</th>
+                                    <th>Unit Price (₹)</th>
+                                    <th>Discount (₹)</th>
+                                    <th>Total (₹)</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="editItemsTableBody">
+                                <tr class="item-row" data-item-index="0">
+                                    <td>
+                                        <select class="item-select" data-field="itemName" required>
+                                            <option value="" disabled selected>Select item</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="item-field" data-field="itemCategory" readonly placeholder="Category">
+                                    </td>
+                                    <td>
+                                        <input type="number" class="item-field" data-field="pieces" min="1" value="1" required>
+                                    </td>
+                                    <td>
+                                        <input type="number" class="item-field" data-field="sellingPrice" min="0" step="0.01" placeholder="Price">
+                                    </td>
+                                    <td>
+                                        <input type="number" class="item-field" data-field="discount" min="0" step="0.01" value="0">
+                                    </td>
+                                    <td>
+                                        <input type="text" class="item-field" data-field="itemTotal" readonly value="0.00">
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn-remove-item" style="display:none;">Remove</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button type="button" class="btn-add-item" id="editAddItemBtn"><i class="fas fa-plus"></i> Add Item</button>
+                    </div>
+                </div>
+
+                <div class="grand-total-section">
+                    <span class="label">Grand Total:</span>
+                    <span class="amount">₹<span id="editGrandTotal">0.00</span></span>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="editCancelButton"><i class="fas fa-times"></i> Cancel</button>
+                    <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Update Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="addOrderModal" class="modal">
         <div class="modal-content">
             <button class="modal-close" id="closeModal">&times;</button>
@@ -304,7 +390,22 @@
         const clearFiltersBtn = document.getElementById('clearFiltersBtn');
         const itemsPerPageSelect = document.getElementById('itemsPerPageSelect');
         
+        // Edit modal elements
+        const editOrderModal = document.getElementById('editOrderModal');
+        const editOrderForm = document.getElementById('editOrderForm');
+        const editCustomerName = document.getElementById('editCustomerName');
+        const editCustomerEmail = document.getElementById('editCustomerEmail');
+        const editCustomerPhone = document.getElementById('editCustomerPhone');
+        const editCustomerAddress = document.getElementById('editCustomerAddress');
+        const editItemsTableBody = document.getElementById('editItemsTableBody');
+        const editAddItemBtn = document.getElementById('editAddItemBtn');
+        const editGrandTotalDisplay = document.getElementById('editGrandTotal');
+        const closeEditModalBtn = document.getElementById('closeEditModal');
+        const editCancelButton = document.getElementById('editCancelButton');
+        
         let itemCounter = 1;
+        let editItemCounter = 1;
+        let currentEditingOrderId = null;
 
         function getNextOrderId() {
             let counter = localStorage.getItem(orderIdCounterKey);
@@ -614,6 +715,181 @@
             document.getElementById('viewOrderModal').style.display = 'none';
         }
 
+        function closeEditModal() {
+            editOrderModal.style.display = 'none';
+        }
+
+        function attachEditItemEventListeners(row) {
+            const itemSelect = row.querySelector('.item-select');
+            const itemFields = row.querySelectorAll('.item-field');
+            const removeBtn = row.querySelector('.btn-remove-item');
+            
+            itemSelect.addEventListener('change', function() {
+                const selectedOption = this.selectedOptions[0];
+                if (selectedOption) {
+                    row.querySelector('[data-field="itemCategory"]').value = selectedOption.dataset.category || 'N/A';
+                    row.querySelector('[data-field="sellingPrice"]').value = selectedOption.dataset.sellingPrice || '';
+                    editCalculateItemTotal(row);
+                }
+            });
+            
+            itemFields.forEach(field => {
+                if (field.dataset.field !== 'itemCategory' && field.dataset.field !== 'itemTotal') {
+                    field.addEventListener('input', function() {
+                        editCalculateItemTotal(row);
+                    });
+                }
+            });
+            
+            if (removeBtn) {
+                removeBtn.addEventListener('click', function() {
+                    editRemoveItemRow(row);
+                });
+            }
+        }
+
+        function editCalculateItemTotal(row) {
+            const price = parseFloat(row.querySelector('[data-field="sellingPrice"]').value) || 0;
+            const numPieces = parseInt(row.querySelector('[data-field="pieces"]').value) || 1;
+            const discount = parseFloat(row.querySelector('[data-field="discount"]').value) || 0;
+            const subtotal = price * numPieces;
+            const total = Math.max(0, subtotal - discount);
+            row.querySelector('[data-field="itemTotal"]').value = total.toFixed(2);
+            editCalculateGrandTotal();
+        }
+
+        function editCalculateGrandTotal() {
+            const itemRows = editItemsTableBody.querySelectorAll('.item-row');
+            let grandTotal = 0;
+            
+            itemRows.forEach(row => {
+                const total = parseFloat(row.querySelector('[data-field="itemTotal"]').value) || 0;
+                grandTotal += total;
+            });
+            
+            editGrandTotalDisplay.textContent = grandTotal.toFixed(2);
+        }
+
+        function editAddItemRow() {
+            editItemCounter++;
+            const newRow = document.createElement('tr');
+            newRow.className = 'item-row';
+            newRow.dataset.itemIndex = editItemCounter;
+            newRow.innerHTML = `
+                <td>
+                    <select class="item-select" data-field="itemName" required>
+                        <option value="" disabled selected>Select item</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text" class="item-field" data-field="itemCategory" readonly placeholder="Category">
+                </td>
+                <td>
+                    <input type="number" class="item-field" data-field="pieces" min="1" value="1" required>
+                </td>
+                <td>
+                    <input type="number" class="item-field" data-field="sellingPrice" min="0" step="0.01" placeholder="Price">
+                </td>
+                <td>
+                    <input type="number" class="item-field" data-field="discount" min="0" step="0.01" value="0">
+                </td>
+                <td>
+                    <input type="text" class="item-field" data-field="itemTotal" readonly value="0.00">
+                </td>
+                <td>
+                    <button type="button" class="btn-remove-item">Remove</button>
+                </td>
+            `;
+            
+            editItemsTableBody.appendChild(newRow);
+            populateItemDropdowns();
+            attachEditItemEventListeners(newRow);
+        }
+
+        function editRemoveItemRow(row) {
+            const itemRows = editItemsTableBody.querySelectorAll('.item-row');
+            if (itemRows.length > 1) {
+                row.remove();
+                editCalculateGrandTotal();
+            } else {
+                alert('You must have at least one item in the order.');
+            }
+        }
+
+        function openEditModal(orderId) {
+            const orders = loadOrders();
+            const order = orders.find(o => o.orderId === orderId);
+            
+            if (!order) {
+                alert('Order not found.');
+                return;
+            }
+            
+            const stockItems = loadStockItems();
+            if (stockItems.length === 0) {
+                alert('No stock items are available.');
+                return;
+            }
+            
+            currentEditingOrderId = orderId;
+            editCustomerName.value = order.customerName;
+            editCustomerEmail.value = order.customerEmail || '';
+            editCustomerPhone.value = order.customerPhone || '';
+            editCustomerAddress.value = order.customerAddress || '';
+            
+            // Clear and populate items table
+            editItemCounter = 0;
+            editItemsTableBody.innerHTML = '';
+            
+            order.items.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.className = 'item-row';
+                row.dataset.itemIndex = index;
+                row.innerHTML = `
+                    <td>
+                        <select class="item-select" data-field="itemName" required>
+                            <option value="" disabled selected>Select item</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" class="item-field" data-field="itemCategory" readonly placeholder="Category">
+                    </td>
+                    <td>
+                        <input type="number" class="item-field" data-field="pieces" min="1" value="${item.pieces}" required>
+                    </td>
+                    <td>
+                        <input type="number" class="item-field" data-field="sellingPrice" min="0" step="0.01" placeholder="Price" value="${item.sellingPrice}">
+                    </td>
+                    <td>
+                        <input type="number" class="item-field" data-field="discount" min="0" step="0.01" value="${item.discount}">
+                    </td>
+                    <td>
+                        <input type="text" class="item-field" data-field="itemTotal" readonly value="${parseFloat(item.total).toFixed(2)}">
+                    </td>
+                    <td>
+                        <button type="button" class="btn-remove-item" style="display:${order.items.length > 1 ? 'block' : 'none'};">Remove</button>
+                    </td>
+                `;
+                editItemsTableBody.appendChild(row);
+                editItemCounter++;
+            });
+            
+            populateItemDropdowns();
+            editItemsTableBody.querySelectorAll('.item-row').forEach((row, idx) => {
+                const itemSelect = row.querySelector('.item-select');
+                itemSelect.value = order.items[idx].itemName;
+                row.querySelector('[data-field="itemCategory"]').value = order.items[idx].category || 'N/A';
+                attachEditItemEventListeners(row);
+            });
+            
+            editGrandTotalDisplay.textContent = parseFloat(order.grandTotal).toFixed(2);
+            editOrderModal.style.display = 'block';
+        }
+
+        function closeViewModal() {
+            document.getElementById('viewOrderModal').style.display = 'none';
+        }
+
         function printOrder() {
             if (!currentViewingOrderId) {
                 alert('No order selected.');
@@ -855,6 +1131,9 @@
                         <button class="btn-view-order" data-order-id="${order.orderId}" style="padding: 8px 16px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;">
                             <i class="fas fa-eye"></i> View
                         </button>
+                        <button class="btn-edit-order" data-order-id="${order.orderId}" style="padding: 8px 16px; background-color: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; margin-left: 5px;">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
                     </td>
                 `;
                 ordersTableBody.appendChild(row);
@@ -863,6 +1142,12 @@
                 viewBtn.addEventListener('click', function() {
                     const orderId = parseInt(this.getAttribute('data-order-id'));
                     viewOrder(orderId);
+                });
+
+                const editBtn = row.querySelector('.btn-edit-order');
+                editBtn.addEventListener('click', function() {
+                    const orderId = parseInt(this.getAttribute('data-order-id'));
+                    openEditModal(orderId);
                 });
             });
 
@@ -961,10 +1246,111 @@
             }
         });
 
+        editOrderForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            if (!editOrderForm.checkValidity()) {
+                editOrderForm.reportValidity();
+                return;
+            }
+
+            const cName = editCustomerName.value.trim();
+            const cEmail = editCustomerEmail.value.trim();
+            const cPhone = editCustomerPhone.value.trim();
+            const cAddress = editCustomerAddress.value.trim();
+
+            if (!cName) {
+                alert('Please enter customer name.');
+                return;
+            }
+
+            const items = [];
+            const itemRows = editItemsTableBody.querySelectorAll('.item-row');
+            let hasError = false;
+
+            itemRows.forEach(row => {
+                if (hasError) return;
+                const itemName = row.querySelector('.item-select').value;
+                const category = row.querySelector('[data-field="itemCategory"]').value || 'N/A';
+                const selling = parseFloat(row.querySelector('[data-field="sellingPrice"]').value) || 0;
+                const numPieces = parseInt(row.querySelector('[data-field="pieces"]').value) || 1;
+                const discount = parseFloat(row.querySelector('[data-field="discount"]').value) || 0;
+                const subtotal = selling * numPieces;
+                const total = Math.max(0, subtotal - discount);
+
+                if (!itemName) {
+                    alert('Please select an item for all rows.');
+                    hasError = true;
+                    return;
+                }
+
+                if (selling <= 0) {
+                    alert('Please enter a valid selling price for all items.');
+                    hasError = true;
+                    return;
+                }
+
+                if (numPieces <= 0) {
+                    alert('Please enter a valid number of pieces for all items.');
+                    hasError = true;
+                    return;
+                }
+
+                items.push({
+                    itemName,
+                    category,
+                    sellingPrice: selling,
+                    pieces: numPieces,
+                    discount,
+                    total
+                });
+            });
+
+            if (hasError) {
+                return;
+            }
+            if (items.length === 0) {
+                alert('Please add at least one item to the order.');
+                return;
+            }
+
+            try {
+                const orders = loadOrders();
+                const orderIndex = orders.findIndex(o => o.orderId === currentEditingOrderId);
+                
+                if (orderIndex === -1) {
+                    alert('Order not found.');
+                    return;
+                }
+
+                // Update the order
+                orders[orderIndex] = {
+                    orderId: currentEditingOrderId,
+                    customerName: cName,
+                    customerEmail: cEmail,
+                    customerPhone: cPhone,
+                    customerAddress: cAddress,
+                    items: items,
+                    grandTotal: parseFloat(editGrandTotalDisplay.textContent) || 0,
+                    date: orders[orderIndex].date // Keep original date
+                };
+
+                saveOrders(orders);
+                applyFilters();
+                editOrderForm.reset();
+            } finally {
+                closeEditModal();
+            }
+        });
+
         addItemBtn.addEventListener('click', addItemRow);
         addOrderBtn.addEventListener('click', openModal);
         closeModalBtn.addEventListener('click', closeModal);
         cancelButton.addEventListener('click', closeModal);
+        
+        // Edit modal event listeners
+        editAddItemBtn.addEventListener('click', editAddItemRow);
+        closeEditModalBtn.addEventListener('click', closeEditModal);
+        editCancelButton.addEventListener('click', closeEditModal);
         
         const closeViewModalBtn = document.getElementById('closeViewModal');
         if (closeViewModalBtn) {
@@ -1015,6 +1401,9 @@
             }
             if (event.target === viewOrderModal) {
                 closeViewModal();
+            }
+            if (event.target === editOrderModal) {
+                closeEditModal();
             }
         });
 

@@ -162,7 +162,7 @@
     width: 95%;
     box-shadow: 0 10px 35px rgba(0, 0, 0, 0.16);
     position: relative;
-    max-height: 90vh;
+    max-height: 80vh;
     overflow-y: auto;
 }
 
