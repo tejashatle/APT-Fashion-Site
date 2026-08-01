@@ -93,7 +93,10 @@
                     <h2>Orders</h2>
                     <p>Place orders for items that are currently in stock.</p>
                 </div>
-                <button id="openAddOrderModal" class="btn-add-header"><i class="fas fa-plus"></i> Add Order</button>
+                <div style="display: flex; gap: 10px;">
+                    <button id="openAddOrderModal" class="btn-add-header"><i class="fas fa-plus"></i> Add Order</button>
+                    <button id="exportOrdersBtn" class="btn-add-header" style="background-color: #FF9800;"><i class="fas fa-download"></i> Export</button>
+                </div>
             </div>
         </div>
 
@@ -441,36 +444,62 @@
             localStorage.setItem(orderStorageKey, JSON.stringify(orders));
         }
 
-        function applyFilters() {
+        function parseFilterDate(value) {
+            if (!value) return null;
+
+            if (value instanceof Date) {
+                return new Date(value.getFullYear(), value.getMonth(), value.getDate());
+            }
+
+            const trimmedValue = String(value).trim();
+            const dateOnlyPattern = /^\d{4}-\d{2}-\d{2}$/;
+            if (dateOnlyPattern.test(trimmedValue)) {
+                const [year, month, day] = trimmedValue.split('-').map(Number);
+                return new Date(year, month - 1, day);
+            }
+
+            const datePart = trimmedValue.split(',')[0].trim();
+            const dayMonthYearPattern = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/;
+            const dayMonthYearMatch = datePart.match(dayMonthYearPattern);
+            if (dayMonthYearMatch) {
+                const [, day, month, year] = dayMonthYearMatch;
+                return new Date(Number(year), Number(month) - 1, Number(day));
+            }
+
+            const parsedDate = new Date(trimmedValue);
+            if (Number.isNaN(parsedDate.getTime())) {
+                return null;
+            }
+
+            return new Date(parsedDate.getFullYear(), parsedDate.getMonth(), parsedDate.getDate());
+        }
+
+        function getOrdersMatchingCurrentFilters() {
             const orders = loadOrders();
             const searchTerm = searchFilter.value.trim().toLowerCase();
-            const startDate = startDateFilter.value ? new Date(startDateFilter.value) : null;
-            const endDate = endDateFilter.value ? new Date(endDateFilter.value) : null;
+            const startDate = parseFilterDate(startDateFilter.value);
+            const endDate = parseFilterDate(endDateFilter.value);
             const minAmount = minAmountFilter.value ? parseFloat(minAmountFilter.value) : null;
             const maxAmount = maxAmountFilter.value ? parseFloat(maxAmountFilter.value) : null;
 
-            filteredOrders = orders.filter(order => {
-                // Search filter
+            return orders.filter(order => {
                 if (searchTerm && !order.customerName.toLowerCase().includes(searchTerm)) {
                     return false;
                 }
 
-                // Date range filter
                 if (startDate || endDate) {
-                    const orderDate = new Date(order.date);
+                    const orderDate = parseFilterDate(order.date);
+                    if (!orderDate) {
+                        return false;
+                    }
                     if (startDate && orderDate < startDate) {
                         return false;
                     }
-                    if (endDate) {
-                        const endOfDay = new Date(endDate);
-                        endOfDay.setHours(23, 59, 59, 999);
-                        if (orderDate > endOfDay) {
-                            return false;
-                        }
+                    if (endDate && orderDate > endDate) {
+                        return false;
                     }
                 }
 
-                // Amount range filter
                 const orderAmount = parseFloat(order.grandTotal) || 0;
                 if (minAmount !== null && orderAmount < minAmount) {
                     return false;
@@ -481,7 +510,10 @@
 
                 return true;
             });
+        }
 
+        function applyFilters() {
+            filteredOrders = getOrdersMatchingCurrentFilters();
             currentPage = 1;
             renderOrders();
         }
@@ -596,7 +628,7 @@
         }
 
         function calculateGrandTotal() {
-            const itemRows = document.querySelectorAll('.item-row');
+            const itemRows = itemsTableBody.querySelectorAll('.item-row');
             let grandTotal = 0;
             
             itemRows.forEach(row => {
@@ -705,6 +737,7 @@
             attachItemEventListeners(itemsTableBody.querySelector('.item-row'));
             
             addOrderModal.style.display = 'block';
+            customerName.focus();
         }
 
         function closeModal() {
@@ -1029,6 +1062,62 @@
             closeViewModal();
         }
 
+        function exportOrdersToCSV() {
+            const ordersToExport = getOrdersMatchingCurrentFilters();
+            
+            if (ordersToExport.length === 0) {
+                alert('No orders match the current filters to export.');
+                return;
+            }
+
+            const sortedOrders = [...ordersToExport].sort((a, b) => {
+                const orderA = Number(a.orderId) || 0;
+                const orderB = Number(b.orderId) || 0;
+                return orderA - orderB;
+            });
+            
+            const headers = ['Order ID', 'Order Date', 'Customer Name', 'Email', 'Phone', 'Address', 'Item Name', 'Category', 'Pieces', 'Unit Price', 'Discount', 'Total', 'Grand Total'];
+            const csvContent = [];
+            csvContent.push(headers.join(','));
+            
+            sortedOrders.forEach(order => {
+                order.items.forEach(item => {
+                    const row = [
+                        order.orderId,
+                        `"${order.date}"`,
+                        `"${order.customerName.replace(/"/g, '""')}"`,
+                        `"${(order.customerEmail || '').replace(/"/g, '""')}"`,
+                        `"${(order.customerPhone || '').replace(/"/g, '""')}"`,
+                        `"${(order.customerAddress || '').replace(/"/g, '""')}"`,
+                        `"${item.itemName.replace(/"/g, '""')}"`,
+                        `"${item.category.replace(/"/g, '""')}"`,
+                        item.pieces,
+                        parseFloat(item.sellingPrice).toFixed(2),
+                        parseFloat(item.discount).toFixed(2),
+                        parseFloat(item.total).toFixed(2),
+                        parseFloat(order.grandTotal).toFixed(2)
+                    ];
+                    csvContent.push(row.join(','));
+                });
+            });
+            
+            const csvString = csvContent.join('\n');
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            const dateRangeSuffix = startDateFilter.value && endDateFilter.value
+                ? `${startDateFilter.value}_to_${endDateFilter.value}`
+                : (startDateFilter.value ? startDateFilter.value : (endDateFilter.value ? endDateFilter.value : 'all'));
+            link.setAttribute('download', `orders_${dateRangeSuffix}_${new Date().toISOString().slice(0, 10)}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
         function viewOrder(orderId) {
             const orders = loadOrders();
             const order = orders.find(o => o.orderId === orderId);
@@ -1172,7 +1261,7 @@
             }
 
             const items = [];
-            const itemRows = document.querySelectorAll('.item-row');
+            const itemRows = itemsTableBody.querySelectorAll('.item-row');
             let hasError = false;
 
             itemRows.forEach(row => {
@@ -1346,6 +1435,9 @@
         addOrderBtn.addEventListener('click', openModal);
         closeModalBtn.addEventListener('click', closeModal);
         cancelButton.addEventListener('click', closeModal);
+        
+        // Export button event listener
+        document.getElementById('exportOrdersBtn').addEventListener('click', exportOrdersToCSV);
         
         // Edit modal event listeners
         editAddItemBtn.addEventListener('click', editAddItemRow);

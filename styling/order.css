@@ -143,7 +143,7 @@
 .modal {
     display: none;
     position: fixed;
-    z-index: 999;
+    z-index: 9999;
     left: 0;
     top: 0;
     width: 100%;
@@ -151,6 +151,7 @@
     overflow: auto;
     background-color: rgba(0, 0, 0, 0.5);
     padding: 40px 16px;
+    pointer-events: auto;
 }
 
 .modal-content {
@@ -164,6 +165,12 @@
     position: relative;
     max-height: 80vh;
     overflow-y: auto;
+    pointer-events: auto;
+}
+.modal input,
+.modal select,
+.modal button {
+    pointer-events: auto;
 }
 
 .modal-content h2 {
